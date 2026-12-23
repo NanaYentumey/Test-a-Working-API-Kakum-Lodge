@@ -98,7 +98,7 @@ In every error, `status` must equal the HTTP status. Where a field is at fault, 
 | Id | Scenario | Expected |
 | --- | --- | --- |
 | **R1** | **The same request is sent twice with the same key** | **See section 1** |
-| R2 | 8 identical requests with one key arrive at the same moment | All `201` with the same id; exactly one without `Idempotent-Replayed`; one booking stored |
+| R2 | 8 identical requests with one key arrive at the same moment (10 bursts) | All `201` with the same id; exactly one without `Idempotent-Replayed`; one booking stored |
 | R3 | A used key is sent with different dates | `422`, API error; one booking stored |
 | R4 | A used key is sent for another cabin | `422`, API error; nothing stored for the other cabin |
 | R5 | A request fails with `400`, is corrected, and is sent with the same key | `201`, without `Idempotent-Replayed` |
