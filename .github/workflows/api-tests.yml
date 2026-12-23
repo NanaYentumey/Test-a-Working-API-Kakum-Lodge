@@ -1,0 +1,74 @@
+# Runs the suite against the API on every push. The job fails when any test fails, and the report is
+# published either way.
+name: API tests
+
+on:
+  push:
+  schedule:
+    # Every night against the API's latest version, because a push to the API can't start this.
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+    inputs:
+      api_ref:
+        description: Branch, tag or commit of the API to test (empty for the usual version)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  test:
+    name: Test the booking API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Empty means the version pinned in compose.yaml.
+      API_REF: ${{ github.event_name == 'schedule' && 'main' || inputs.api_ref }}
+    steps:
+      - name: Check out the suite
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js for the report
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Build the API and the suite
+        run: docker compose build
+
+      - name: Start the API
+        run: docker compose up --detach --wait api
+
+      # The exit code of this command decides whether the job passes. Never add continue-on-error,
+      # a pipe or "|| true" here: each of them can hide a failing test.
+      - name: Run the tests
+        id: tests
+        run: >-
+          docker run --name suite --network kakum-lodge_default
+          --env API_BASE_URL=http://api:8080 kakum-lodge-api-tests
+
+      - name: Generate the Allure report
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        run: |
+          docker cp suite:/suite/target/allure-results allure-results
+          npx --yes allure@3.34.1 generate allure-results
+          mv allure-report/index.html api-test-report.html
+
+      - name: Publish the report
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: api-test-report.html
+          # Uploaded as one page rather than a zip, so it can be opened straight from the run.
+          archive: false
+          if-no-files-found: error
+
+      - name: Show the API log
+        if: ${{ failure() }}
+        run: docker compose logs api
