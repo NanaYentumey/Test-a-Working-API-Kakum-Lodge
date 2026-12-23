@@ -7,7 +7,7 @@ Two promises matter most to the lodge, and each has its own test:
 - **Repeating a booking request never makes a second booking:** `RetrySafetyTest`
 - **A booking that overlaps an existing one is refused:** `BookingConflictTest`
 
-[TESTPLAN.md](TESTPLAN.md) lists every scenario and its expected result.
+[TESTPLAN.md](TESTPLAN.md) lists every scenario and its expected result. [TEST-NOTE.md](TEST-NOTE.md) explains the choices, the proof that the tests can fail, and the known risks.
 
 ## Running the tests
 
@@ -33,4 +33,4 @@ Format the code with `./mvnw spotless:apply`.
 
 ## Status
 
-The two key promises are covered. The remaining scenarios in the test plan, the pipeline and the report are still to come.
+Every scenario in the test plan is covered. The pipeline and the report are still to come.
