@@ -3,3 +3,4 @@
 *.jar binary
 
 src/test/resources/openapi.json linguist-generated=true
+docs/sample-allure-report.html linguist-generated=true

@@ -46,6 +46,8 @@ We ran the suite against copies of the API, each with one deliberate change.
 | Sends errors without `fields` | Every test that expects an API error |
 | **Adds a new field to booking responses** | **None, as intended** |
 
+**The pipeline blocks a failure too.** With the overlap test [broken on purpose](https://github.com/NanaYentumey/Test-a-Working-API-Kakum-Lodge/actions/runs/51333262064), the run turned red and still published its report. The test container's exit code decides the result, so nothing in the workflow may ignore it.
+
 ## What running the Postman collection twice showed
 
 The collection was run twice with Newman, Postman's command-line runner, without restarting the API. All 105 checks passed both times, and one request out of 46 got a different answer.

@@ -218,7 +218,7 @@ cd Extend-a-Working-API-Kakum-Lodge
 ./mvnw spring-boot:run
 ```
 
-Then, from this repository (once the Maven project is added):
+Then, from this repository:
 
 ```bash
 ./mvnw test
@@ -231,4 +231,4 @@ The suite calls `http://localhost:8080`. Set `API_BASE_URL` to test a copy runni
 ## 8. Proving that the tests and the pipeline can fail
 
 - **The tests.** We break copies of the API one fault at a time, for example by ignoring the idempotency key or skipping the overlap check. The matching tests must go red. Adding a new response field must leave everything green.
-- **The pipeline.** We push a deliberately broken test on a branch. The run must be red, must still attach the report, and is linked from the README.
+- **The pipeline.** We push a deliberately broken test on a branch. The run must be red, must still attach the report, and is linked from the README. ([Done](https://github.com/NanaYentumey/Test-a-Working-API-Kakum-Lodge/actions/runs/51333262064).)
