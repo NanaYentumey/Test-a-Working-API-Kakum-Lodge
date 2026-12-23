@@ -101,7 +101,7 @@ class CancellationTest {
         api.getBooking(startedId).then().statusCode(200);
     }
 
-    @ParameterizedTest(name = "X5: a reason of {0} spaces is refused")
+    @ParameterizedTest(name = "({0} spaces)")
     @ValueSource(ints = {0, 1})
     @DisplayName("X5: a blank reason is refused")
     void blankReasonIsRefused(int spaces) {

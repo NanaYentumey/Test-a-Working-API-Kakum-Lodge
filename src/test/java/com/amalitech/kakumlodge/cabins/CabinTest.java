@@ -90,7 +90,7 @@ class CabinTest {
         api.request().get(CABIN, cabinId).then().spec(apiError(404));
     }
 
-    @ParameterizedTest(name = "K5: {0} = \"{1}\" is refused", quoteTextArguments = false)
+    @ParameterizedTest(name = "({0} = {1})", quoteTextArguments = false)
     @MethodSource("invalidDetails")
     @DisplayName("K5: invalid cabin details are refused")
     void invalidDetailsAreRefused(String field, Object value) {

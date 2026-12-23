@@ -124,7 +124,7 @@ class GuestBookingTest {
         assertRefusedNaming(IDEMPOTENCY_KEY, response);
     }
 
-    @ParameterizedTest(name = "G5: a key of {1} characters made of \"{0}\" is refused")
+    @ParameterizedTest(name = "({1} characters)")
     @CsvSource({"' ', 3", "k, 256"})
     @DisplayName("G5: a blank or over-long idempotency key is refused")
     void unusableKeyIsRefused(String character, int length) {
@@ -135,7 +135,7 @@ class GuestBookingTest {
         assertRefusedNaming(IDEMPOTENCY_KEY, response);
     }
 
-    @ParameterizedTest(name = "G6: a missing {0} is refused", quoteTextArguments = false)
+    @ParameterizedTest(name = "({0})", quoteTextArguments = false)
     @ValueSource(strings = {"checkIn", "checkOut", "guestName", "phone"})
     @DisplayName("G6: a missing field is refused")
     void missingFieldIsRefused(String field) {
@@ -150,7 +150,7 @@ class GuestBookingTest {
         assertRefusedNaming(field, response);
     }
 
-    @ParameterizedTest(name = "G6: a blank {0} is refused", quoteTextArguments = false)
+    @ParameterizedTest(name = "({0})", quoteTextArguments = false)
     @ValueSource(strings = {"guestName", "phone"})
     @DisplayName("G6: a blank field is refused")
     void blankFieldIsRefused(String field) {
@@ -161,7 +161,7 @@ class GuestBookingTest {
         assertRefusedNaming(field, response);
     }
 
-    @ParameterizedTest(name = "G6: a {0} of {1} characters is refused", quoteTextArguments = false)
+    @ParameterizedTest(name = "({0} of {1} characters)", quoteTextArguments = false)
     @CsvSource({"guestName, 101", "phone, 31"})
     @DisplayName("G6: an over-long field is refused")
     void overLongFieldIsRefused(String field, int length) {
@@ -172,7 +172,7 @@ class GuestBookingTest {
         assertRefusedNaming(field, response);
     }
 
-    @ParameterizedTest(name = "{0}: {1} guests in a cabin for 2", quoteTextArguments = false)
+    @ParameterizedTest(name = "({0}: {1} guests in a cabin for 2)", quoteTextArguments = false)
     @CsvSource({"G6, 0", "G11, 3"})
     @DisplayName("G6, G11: too few or too many guests are refused")
     void wrongNumberOfGuestsIsRefused(String caseId, int guests) {
@@ -183,7 +183,7 @@ class GuestBookingTest {
         assertRefusedNaming("guests", response);
     }
 
-    @ParameterizedTest(name = "{0}: {1}, day {2} to day {3}", quoteTextArguments = false)
+    @ParameterizedTest(name = "({0}: {1}, day {2} to day {3})", quoteTextArguments = false)
     @CsvSource({
         "G7, check-out on the check-in day, 30, 30, checkOut",
         "G7, check-out before check-in, 30, 29, checkOut",
