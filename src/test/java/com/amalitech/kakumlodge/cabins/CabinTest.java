@@ -4,6 +4,7 @@ import static com.amalitech.kakumlodge.support.ApiErrors.apiError;
 import static com.amalitech.kakumlodge.support.ApiErrors.apiErrorNaming;
 import static com.amalitech.kakumlodge.support.ApiErrors.defaultError;
 import static com.amalitech.kakumlodge.support.LodgeApi.UNKNOWN_ID;
+import static com.amalitech.kakumlodge.support.Responses.idOf;
 import static org.hamcrest.Matchers.comparesEqualTo;
 import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.endsWith;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import com.amalitech.kakumlodge.support.LodgeApi;
 import io.qameta.allure.Feature;
+import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
 import java.math.BigDecimal;
@@ -59,7 +61,10 @@ class CabinTest {
         Response response = api.request().get(CABINS);
 
         // then
-        response.then().statusCode(200).body("id", hasItem((int) cabinId));
+        response.then()
+                .statusCode(200)
+                .contentType(ContentType.JSON)
+                .body("id", hasItem((int) cabinId));
     }
 
     @Test
@@ -91,21 +96,28 @@ class CabinTest {
     }
 
     @ParameterizedTest(name = "({0} = {1})", quoteTextArguments = false)
+    @DisplayName("K5: creating a cabin with invalid details is refused")
     @MethodSource("invalidDetails")
-    @DisplayName("K5: invalid cabin details are refused")
-    void invalidDetailsAreRefused(String field, Object value) {
-        // given
-        long cabinId = api.createCabin();
-        Map<String, Object> body = new HashMap<>(TREETOP);
-        body.put(field, value);
-
+    void invalidCreateIsRefused(String field, Object value) {
         // when
-        Response create = api.request().body(body).post(CABINS);
-        Response change = api.request().body(body).put(CABIN, cabinId);
+        Response response = api.request().body(treetopWith(field, value)).post(CABINS);
 
         // then
-        create.then().spec(apiErrorNaming(400, field));
-        change.then().spec(apiErrorNaming(400, field));
+        response.then().spec(apiErrorNaming(400, field));
+    }
+
+    @ParameterizedTest(name = "({0} = {1})", quoteTextArguments = false)
+    @DisplayName("K5: changing a cabin to invalid details is refused")
+    @MethodSource("invalidDetails")
+    void invalidChangeIsRefused(String field, Object value) {
+        // given
+        long cabinId = api.createCabin();
+
+        // when
+        Response response = api.request().body(treetopWith(field, value)).put(CABIN, cabinId);
+
+        // then
+        response.then().spec(apiErrorNaming(400, field));
     }
 
     @Test
@@ -168,6 +180,35 @@ class CabinTest {
         response.then().spec(defaultError());
     }
 
+    @Test
+    @DisplayName("K8: creating a cabin with malformed JSON is refused")
+    void malformedCreateIsRefused() {
+        // when
+        Response response = api.request().body("{\"name\":").post(CABINS);
+
+        // then
+        response.then().spec(defaultError());
+    }
+
+    @Test
+    @DisplayName("K8: changing a cabin with malformed JSON is refused")
+    void malformedChangeIsRefused() {
+        // given
+        long cabinId = api.createCabin();
+
+        // when
+        Response response = api.request().body("{\"name\":").put(CABIN, cabinId);
+
+        // then
+        response.then().spec(defaultError());
+    }
+
+    private static Map<String, Object> treetopWith(String field, Object value) {
+        Map<String, Object> body = new HashMap<>(TREETOP);
+        body.put(field, value);
+        return body;
+    }
+
     private static Stream<Arguments> invalidDetails() {
         return Stream.of(
                 arguments("name", " "),
@@ -177,12 +218,9 @@ class CabinTest {
     }
 
     private static ValidatableResponse assertIsTreetop(ValidatableResponse response) {
-        return response.body("name", equalTo("Treetop"))
+        return response.contentType(ContentType.JSON)
+                .body("name", equalTo("Treetop"))
                 .body("sleeps", equalTo(3))
                 .body("nightlyRate", comparesEqualTo(new BigDecimal("800.25")));
-    }
-
-    private static long idOf(Response response) {
-        return response.jsonPath().getLong("id");
     }
 }

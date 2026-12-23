@@ -5,6 +5,7 @@ import static com.amalitech.kakumlodge.support.ApiErrors.apiErrorNaming;
 import static com.amalitech.kakumlodge.support.ApiErrors.defaultError;
 import static com.amalitech.kakumlodge.support.LodgeApi.UNKNOWN_ID;
 import static com.amalitech.kakumlodge.support.LodgeApi.newKey;
+import static com.amalitech.kakumlodge.support.Responses.idOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.endsWith;
@@ -17,7 +18,9 @@ import com.amalitech.kakumlodge.support.GuestBooking;
 import com.amalitech.kakumlodge.support.LodgeApi;
 import com.amalitech.kakumlodge.support.LodgeCalendar;
 import io.qameta.allure.Feature;
+import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,16 +32,16 @@ class FrontDeskBookingTest {
 
     private final LodgeApi api = new LodgeApi();
     private final LodgeCalendar calendar = new LodgeCalendar();
-    private final GuestBooking booking = stay(30, 33);
+    private final GuestBooking booking = calendar.stay(30, 33);
 
     private long cabinId;
-    private Response created;
     private long bookingId;
 
     @BeforeEach
     void createBooking() {
         cabinId = api.createCabin();
-        created = api.createAtFrontDesk(cabinId, booking);
+        Response created = api.createAtFrontDesk(cabinId, booking);
+        created.then().statusCode(201);
         bookingId = idOf(created);
     }
 
@@ -49,7 +52,10 @@ class FrontDeskBookingTest {
         Response response = api.request().get("/api/bookings");
 
         // then
-        response.then().statusCode(200).body("id", hasItem((int) bookingId));
+        response.then()
+                .statusCode(200)
+                .contentType(ContentType.JSON)
+                .body("id", hasItem((int) bookingId));
     }
 
     @Test
@@ -64,6 +70,7 @@ class FrontDeskBookingTest {
         // then
         response.then()
                 .statusCode(200)
+                .contentType(ContentType.JSON)
                 .body("size()", equalTo(1))
                 .body("cabinId", everyItem(equalTo((int) cabinId)));
     }
@@ -77,6 +84,7 @@ class FrontDeskBookingTest {
         // then
         response.then()
                 .statusCode(200)
+                .contentType(ContentType.JSON)
                 .body("id", equalTo((int) bookingId))
                 .spec(BookingBody.matching(cabinId, booking));
     }
@@ -125,17 +133,34 @@ class FrontDeskBookingTest {
     }
 
     @Test
+    @DisplayName("B5: changing a booking by an id that is not a number is refused")
+    void changingByANonNumericIdIsRefused() {
+        // when
+        Response response = api.request().body(deskBody()).put("/api/bookings/abc");
+
+        // then
+        response.then().spec(defaultError());
+    }
+
+    @Test
     @DisplayName("B6: a new booking is returned with every detail and its Location")
     void newBookingIsReturnedWithItsLocation() {
+        // given
+        GuestBooking another = calendar.stay(40, 43);
+
         // when
-        Response found = api.request().get(created.header("Location"));
+        Response created = api.createAtFrontDesk(cabinId, another);
 
         // then
         created.then()
                 .statusCode(201)
-                .header("Location", endsWith("/api/bookings/" + bookingId))
-                .spec(BookingBody.matching(cabinId, booking));
-        found.then().statusCode(200).body("id", equalTo((int) bookingId));
+                .header("Location", endsWith("/api/bookings/" + idOf(created)))
+                .spec(BookingBody.matching(cabinId, another));
+        api.request()
+                .get(created.header("Location"))
+                .then()
+                .statusCode(200)
+                .body("id", equalTo((int) idOf(created)));
     }
 
     @Test
@@ -180,7 +205,7 @@ class FrontDeskBookingTest {
     @DisplayName("B8: check-out on the check-in day is refused")
     void checkOutOnTheCheckInDayIsRefused() {
         // when
-        Response response = api.createAtFrontDesk(cabinId, stay(40, 40));
+        Response response = api.createAtFrontDesk(cabinId, calendar.stay(40, 40));
 
         // then
         response.then().spec(apiError(400));
@@ -188,13 +213,41 @@ class FrontDeskBookingTest {
     }
 
     @Test
-    @DisplayName("B9: malformed JSON is refused")
-    void malformedJsonIsRefused() {
+    @DisplayName("B9: creating with malformed JSON is refused")
+    void malformedCreateIsRefused() {
         // when
         Response response = api.request().body("{\"cabinId\":").post("/api/bookings");
 
         // then
         response.then().spec(defaultError());
+        assertNothingNewIsStored();
+    }
+
+    @Test
+    @DisplayName("B9: creating with a date that does not exist is refused")
+    void impossibleDateIsRefused() {
+        // given
+        Map<String, Object> body = deskBody();
+        body.put("checkIn", "2027-02-30");
+
+        // when
+        Response response = api.request().body(body).post("/api/bookings");
+
+        // then
+        response.then().spec(defaultError());
+        assertNothingNewIsStored();
+    }
+
+    @Test
+    @DisplayName("B9: changing with malformed JSON is refused and not saved")
+    void malformedChangeIsRefused() {
+        // when
+        Response response =
+                api.request().body("{\"cabinId\":").put("/api/bookings/{id}", bookingId);
+
+        // then
+        response.then().spec(defaultError());
+        assertBookingIsUnchanged();
     }
 
     @Test
@@ -211,7 +264,7 @@ class FrontDeskBookingTest {
     @DisplayName("B11: a changed booking keeps its new details")
     void changedBookingKeepsItsNewDetails() {
         // given
-        GuestBooking changed = stay(40, 42).withGuestName("Efua Sarpong").withGuests(1);
+        GuestBooking changed = calendar.stay(40, 42).withGuestName("Efua Sarpong").withGuests(1);
 
         // when
         Response response = api.changeAtFrontDesk(bookingId, cabinId, changed);
@@ -219,6 +272,7 @@ class FrontDeskBookingTest {
         // then
         response.then()
                 .statusCode(200)
+                .contentType(ContentType.JSON)
                 .body("id", equalTo((int) bookingId))
                 .spec(BookingBody.matching(cabinId, changed));
         api.getBooking(bookingId).then().spec(BookingBody.matching(cabinId, changed));
@@ -232,6 +286,17 @@ class FrontDeskBookingTest {
 
         // then
         response.then().spec(apiErrorNaming(400, "guests"));
+        assertBookingIsUnchanged();
+    }
+
+    @Test
+    @DisplayName("B12: a change to check out on the check-in day is refused and not saved")
+    void changeToCheckOutOnTheCheckInDayIsRefused() {
+        // when
+        Response response = api.changeAtFrontDesk(bookingId, cabinId, calendar.stay(40, 40));
+
+        // then
+        response.then().spec(apiError(400));
         assertBookingIsUnchanged();
     }
 
@@ -260,7 +325,7 @@ class FrontDeskBookingTest {
     @DisplayName("B13: KNOWN RISK - the front desk can move a booking onto another")
     void overlappingChangeIsAccepted() {
         // given
-        long otherId = idOf(api.createAtFrontDesk(cabinId, stay(40, 43)));
+        long otherId = idOf(api.createAtFrontDesk(cabinId, calendar.stay(40, 43)));
 
         // when
         Response response = api.changeAtFrontDesk(otherId, cabinId, booking);
@@ -303,6 +368,12 @@ class FrontDeskBookingTest {
         response.then().statusCode(201);
     }
 
+    private Map<String, Object> deskBody() {
+        Map<String, Object> body = new HashMap<>(booking.toBody());
+        body.put("cabinId", cabinId);
+        return body;
+    }
+
     private void assertNothingNewIsStored() {
         assertThat(api.storedBookingIds(cabinId)).containsExactly(bookingId);
     }
@@ -312,13 +383,5 @@ class FrontDeskBookingTest {
                 .then()
                 .statusCode(200)
                 .spec(BookingBody.matching(cabinId, booking));
-    }
-
-    private GuestBooking stay(int checkInDay, int checkOutDay) {
-        return GuestBooking.of(calendar.day(checkInDay), calendar.day(checkOutDay));
-    }
-
-    private static long idOf(Response response) {
-        return response.jsonPath().getLong("id");
     }
 }

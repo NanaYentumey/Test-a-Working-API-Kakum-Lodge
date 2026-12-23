@@ -147,14 +147,14 @@ G5 to G8 and G10 to G13 also confirm that the cabin still has no booking.
 | B2 | List by `cabinId` | `200`; only that cabin's bookings |
 | B3 | Get one booking | `200`; every field matches |
 | B4 | Get an unknown booking | `404`, API error |
-| B5 | Get, delete or filter with a non-numeric id | `400`, default error |
+| B5 | Get, change, delete or filter with a non-numeric id | `400`, default error |
 | B6 | Create | `201`; every field matches; `Location` returns the booking |
 | B7 | Create with overlapping dates | `201` *(known risk)* |
 | B8 | Create with missing fields, 0 guests, or check-out not after check-in | `400`, API error; nothing stored |
-| B9 | Create with malformed JSON | `400`, default error |
+| B9 | Create or change with malformed JSON; create with an impossible date | `400`, default error; nothing stored or changed |
 | B10 | Create for an unknown cabin | `404`, API error |
 | B11 | Change a booking | `200`; the new values are returned by a later `GET` |
-| B12 | Change with invalid fields; an unknown booking; an unknown cabin | `400`, `404`, `404`, API error; booking unchanged |
+| B12 | Change with 0 guests; check-out on the check-in day; an unknown cabin; an unknown booking | `400`, `400`, `404`, `404`, API error; booking unchanged |
 | B13 | Change to overlapping dates | `200` *(known risk)* |
 | B14 | Delete a booking | `204` with no body; a later `GET` gives `404` |
 | B15 | Delete an unknown booking | `404`, API error |
@@ -196,6 +196,7 @@ G5 to G8 and G10 to G13 also confirm that the cabin still has no booking.
 | K5 | Create or change with a blank name, 0 beds, or a missing or negative rate | `400`, API error naming the field |
 | K6 | Get, change or delete an unknown cabin | `404`, API error |
 | K7 | Get, change or delete with a non-numeric id | `400`, default error |
+| K8 | Create or change with malformed JSON | `400`, default error |
 
 ## 6. Mistakes found in the contract
 
