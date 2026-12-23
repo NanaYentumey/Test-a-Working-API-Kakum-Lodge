@@ -1,0 +1,12 @@
+{
+  "name": "Kakum Lodge API tests",
+  "output": "./allure-report",
+  "plugins": {
+    "awesome": {
+      "options": {
+        "singleFile": true,
+        "groupBy": ["feature"]
+      }
+    }
+  }
+}
