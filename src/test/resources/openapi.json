@@ -1,0 +1,1274 @@
+{
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BookingConfirmationResponse": {
+        "properties": {
+          "bookedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cabinId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "checkIn": {
+            "format": "date",
+            "type": "string"
+          },
+          "checkOut": {
+            "format": "date",
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "guests": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "nights": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/PriceResponse"
+          }
+        },
+        "type": "object"
+      },
+      "BookingHistoryEntryResponse": {
+        "properties": {
+          "booking": {
+            "$ref": "#/components/schemas/BookingResponse"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/PriceResponse"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BookingRequest": {
+        "properties": {
+          "cabinId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "checkIn": {
+            "format": "date",
+            "type": "string"
+          },
+          "checkOut": {
+            "format": "date",
+            "type": "string"
+          },
+          "guestName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "guests": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "phone": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "cabinId",
+          "checkIn",
+          "checkOut",
+          "guestName",
+          "phone"
+        ],
+        "type": "object"
+      },
+      "BookingResponse": {
+        "properties": {
+          "cabinId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "checkIn": {
+            "format": "date",
+            "type": "string"
+          },
+          "checkOut": {
+            "format": "date",
+            "type": "string"
+          },
+          "guestName": {
+            "type": "string"
+          },
+          "guests": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CabinBookingRequest": {
+        "properties": {
+          "checkIn": {
+            "format": "date",
+            "type": "string"
+          },
+          "checkOut": {
+            "format": "date",
+            "type": "string"
+          },
+          "guestName": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "guests": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "phone": {
+            "maxLength": 30,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkIn",
+          "checkOut",
+          "guestName",
+          "phone"
+        ],
+        "type": "object"
+      },
+      "CabinRequest": {
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "nightlyRate": {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "sleeps": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "nightlyRate"
+        ],
+        "type": "object"
+      },
+      "CabinResponse": {
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nightlyRate": {
+            "type": "number"
+          },
+          "sleeps": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "CancellationRequest": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "CancellationResponse": {
+        "properties": {
+          "bookingId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cancelledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "NightlyChargeResponse": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "rate": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "PriceResponse": {
+        "properties": {
+          "nightlyCharges": {
+            "items": {
+              "$ref": "#/components/schemas/NightlyChargeResponse"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/bookings": {
+      "get": {
+        "operationId": "list_1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cabinId",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BookingResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "The bookings, for one cabin if cabinId is given"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BookingResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "An id, in the path or the cabinId filter, is not a number. This gets Spring Boot's default error body (timestamp, status, error, path)."
+          }
+        },
+        "tags": [
+          "booking-controller"
+        ]
+      },
+      "post": {
+        "operationId": "create_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            },
+            "description": "Booked",
+            "headers": {
+              "Location": {
+                "description": "The new booking's URI",
+                "schema": {
+                  "format": "uri",
+                  "type": "string"
+                },
+                "style": "simple"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Check-out not after check-in": {
+                    "description": "Check-out not after check-in",
+                    "value": {
+                      "error": "Bad Request",
+                      "fields": {},
+                      "message": "Check-out must be after check-in",
+                      "status": 400,
+                      "timestamp": "2026-12-16T14:05:00Z"
+                    }
+                  },
+                  "Invalid fields": {
+                    "description": "Invalid fields",
+                    "value": {
+                      "error": "Bad Request",
+                      "fields": {
+                        "checkOut": "must be after checkIn",
+                        "guests": "must be greater than or equal to 1"
+                      },
+                      "message": "Invalid request",
+                      "status": 400,
+                      "timestamp": "2026-12-16T14:05:00Z"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, an impossible date, or an id that is not a number gets Spring Boot's default error body (timestamp, status, error, path) instead."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Not Found",
+                  "fields": {},
+                  "message": "Cabin 99 not found",
+                  "status": 404,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No cabin with the requested cabinId"
+          }
+        },
+        "tags": [
+          "booking-controller"
+        ]
+      }
+    },
+    "/api/bookings/{bookingId}/cancellation": {
+      "get": {
+        "operationId": "get_2",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookingId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancellationResponse"
+                }
+              }
+            },
+            "description": "The cancellation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Bad Request",
+                  "fields": {
+                    "bookingId": "must be a number"
+                  },
+                  "message": "Invalid request",
+                  "status": 400,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The booking id is not a number"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The booking has not been cancelled"
+          }
+        },
+        "summary": "Read a booking's cancellation",
+        "tags": [
+          "Guest cancellation"
+        ]
+      },
+      "put": {
+        "description": "Cancels the booking before its check-in day. Its nights become free and it leaves the active booking list (GET /api/bookings/{id} returns 404), but the cancellation, reason and agreed price stay in its history. Repeating the same request is safe: it changes nothing and returns 200.",
+        "operationId": "cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookingId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancellationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancellationResponse"
+                }
+              }
+            },
+            "description": "Already cancelled by an identical earlier request; nothing changed"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancellationResponse"
+                }
+              }
+            },
+            "description": "Cancelled by this request",
+            "headers": {
+              "Location": {
+                "description": "This cancellation's URI",
+                "schema": {
+                  "format": "uri",
+                  "type": "string"
+                },
+                "style": "simple"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Missing or blank reason, an unreadable body, or a booking id that is not a number"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Not Found",
+                  "fields": {},
+                  "message": "Booking 99 not found",
+                  "status": 404,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No active or cancelled booking with this id"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Different reason": {
+                    "description": "Different reason",
+                    "value": {
+                      "error": "Conflict",
+                      "fields": {},
+                      "message": "Booking 1 was already cancelled for a different reason",
+                      "status": 409,
+                      "timestamp": "2026-12-16T14:05:00Z"
+                    }
+                  },
+                  "Stay started": {
+                    "description": "Stay started",
+                    "value": {
+                      "error": "Conflict",
+                      "fields": {},
+                      "message": "Booking 3 can no longer be cancelled: the stay started on 2026-12-10",
+                      "status": 409,
+                      "timestamp": "2026-12-16T14:05:00Z"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The stay has already started, or the booking was already cancelled for a different reason"
+          }
+        },
+        "summary": "Cancel a booking",
+        "tags": [
+          "Guest cancellation"
+        ]
+      }
+    },
+    "/api/bookings/{bookingId}/history": {
+      "get": {
+        "description": "Every recorded event for the booking, oldest first, each with the booking as it was afterwards and the price that applied. Works after the booking is cancelled or deleted. A seeded booking that has not changed since startup has an empty history.",
+        "operationId": "history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bookingId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BookingHistoryEntryResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "The booking's events, oldest first"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Bad Request",
+                  "fields": {
+                    "bookingId": "must be a number"
+                  },
+                  "message": "Invalid request",
+                  "status": 400,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The booking id is not a number"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Not Found",
+                  "fields": {},
+                  "message": "Booking 99 not found",
+                  "status": 404,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No booking with this id is active or has ever been recorded"
+          }
+        },
+        "summary": "List what happened to a booking",
+        "tags": [
+          "Booking history"
+        ]
+      }
+    },
+    "/api/bookings/{id}": {
+      "delete": {
+        "operationId": "delete_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "An id, in the path or the cabinId filter, is not a number. This gets Spring Boot's default error body (timestamp, status, error, path)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No booking with this id"
+          }
+        },
+        "tags": [
+          "booking-controller"
+        ]
+      },
+      "get": {
+        "operationId": "get_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            },
+            "description": "The booking"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            },
+            "description": "An id, in the path or the cabinId filter, is not a number. This gets Spring Boot's default error body (timestamp, status, error, path)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Not Found",
+                  "fields": {},
+                  "message": "Booking 99 not found",
+                  "status": 404,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No booking with this id"
+          }
+        },
+        "tags": [
+          "booking-controller"
+        ]
+      },
+      "put": {
+        "operationId": "update_1",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponse"
+                }
+              }
+            },
+            "description": "Changed"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, an impossible date, or an id that is not a number gets Spring Boot's default error body (timestamp, status, error, path) instead."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No booking with this id, or no such cabin"
+          }
+        },
+        "tags": [
+          "booking-controller"
+        ]
+      }
+    },
+    "/api/cabins": {
+      "get": {
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CabinResponse"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "cabin-controller"
+        ]
+      },
+      "post": {
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CabinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CabinResponse"
+                }
+              }
+            },
+            "description": "Added",
+            "headers": {
+              "Location": {
+                "description": "The new cabin's URI",
+                "schema": {
+                  "format": "uri",
+                  "type": "string"
+                },
+                "style": "simple"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, an impossible date, or an id that is not a number gets Spring Boot's default error body (timestamp, status, error, path) instead."
+          }
+        },
+        "tags": [
+          "cabin-controller"
+        ]
+      }
+    },
+    "/api/cabins/{cabinId}/bookings": {
+      "post": {
+        "description": "Books the nights from checkIn up to, but not including, checkOut. The price is calculated by the server, one charge per night. Send a new Idempotency-Key (for example a UUID) for each booking attempt and the same key when retrying it: a retry with the same key and body creates nothing and returns the original 201, marked Idempotent-Replayed: true.",
+        "operationId": "book",
+        "parameters": [
+          {
+            "description": "The cabin to book",
+            "in": "path",
+            "name": "cabinId",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Your name for this booking attempt: new for each attempt, the same when retrying it. 1 to 255 characters.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "example": "6f1d2c1e-7b0a-4a39-9a51-3c2b8f0e4d11",
+              "maxLength": 255,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CabinBookingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingConfirmationResponse"
+                }
+              }
+            },
+            "description": "Booked; or, for a retry, the original booking replayed",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "Present, with the value true, only on a replay",
+                "schema": {
+                  "enum": [
+                    "true"
+                  ],
+                  "type": "string"
+                },
+                "style": "simple"
+              },
+              "Location": {
+                "description": "The booking's URI, /api/bookings/{id}",
+                "schema": {
+                  "format": "uri",
+                  "type": "string"
+                },
+                "style": "simple"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "Invalid fields": {
+                    "description": "Invalid fields",
+                    "value": {
+                      "error": "Bad Request",
+                      "fields": {
+                        "checkOut": "must be after checkIn",
+                        "guests": "must be greater than or equal to 1"
+                      },
+                      "message": "Invalid request",
+                      "status": 400,
+                      "timestamp": "2026-12-16T14:05:00Z"
+                    }
+                  },
+                  "Missing key": {
+                    "description": "Missing key",
+                    "value": {
+                      "error": "Bad Request",
+                      "fields": {
+                        "Idempotency-Key": "must not be blank"
+                      },
+                      "message": "Invalid request",
+                      "status": 400,
+                      "timestamp": "2026-12-16T14:05:00Z"
+                    }
+                  },
+                  "Too many guests": {
+                    "description": "Too many guests",
+                    "value": {
+                      "error": "Bad Request",
+                      "fields": {
+                        "guests": "Cabin 1 sleeps at most 2"
+                      },
+                      "message": "Invalid request",
+                      "status": 400,
+                      "timestamp": "2026-12-16T14:05:00Z"
+                    }
+                  },
+                  "Unreadable date": {
+                    "description": "Unreadable date",
+                    "value": {
+                      "error": "Bad Request",
+                      "fields": {
+                        "checkIn": "must be a real date written as yyyy-MM-dd"
+                      },
+                      "message": "Invalid request",
+                      "status": 400,
+                      "timestamp": "2026-12-16T14:05:00Z"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input; fields names each problem. Covers missing or invalid fields, check-out not after check-in, check-in before today, a stay longer than 30 nights, more guests than the cabin sleeps, an unreadable body or date, a cabin id that is not a number, and a missing, blank or over-long Idempotency-Key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Not Found",
+                  "fields": {},
+                  "message": "Cabin 99 not found",
+                  "status": 404,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No cabin with this id"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Conflict",
+                  "fields": {},
+                  "message": "Cabin 2 is already booked from 2026-12-20 to 2026-12-23",
+                  "status": 409,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Some of the nights are already booked; the message gives the dates taken, never who holds them. Choose other dates."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Unprocessable Content",
+                  "fields": {},
+                  "message": "This Idempotency-Key was already used for a different booking request. Send a new key for a new booking.",
+                  "status": 422,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "This Idempotency-Key was already used for a different request. Nothing was booked; send a new key for a new booking."
+          }
+        },
+        "summary": "Book a cabin for a range of nights",
+        "tags": [
+          "Guest booking"
+        ]
+      }
+    },
+    "/api/cabins/{id}": {
+      "delete": {
+        "operationId": "delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed. The cabin's bookings are left in place."
+          },
+          "400": {
+            "description": "An id, in the path or the cabinId filter, is not a number. This gets Spring Boot's default error body (timestamp, status, error, path)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No cabin with this id"
+          }
+        },
+        "tags": [
+          "cabin-controller"
+        ]
+      },
+      "get": {
+        "operationId": "get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CabinResponse"
+                }
+              }
+            },
+            "description": "The cabin"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CabinResponse"
+                }
+              }
+            },
+            "description": "An id, in the path or the cabinId filter, is not a number. This gets Spring Boot's default error body (timestamp, status, error, path)."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": "Not Found",
+                  "fields": {},
+                  "message": "Cabin 99 not found",
+                  "status": 404,
+                  "timestamp": "2026-12-16T14:05:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No cabin with this id"
+          }
+        },
+        "tags": [
+          "cabin-controller"
+        ]
+      },
+      "put": {
+        "operationId": "update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CabinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CabinResponse"
+                }
+              }
+            },
+            "description": "Changed"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid input. Failed field validation lists each field in fields; a business rule (such as check-out not after check-in) is explained in message. A body that is not valid JSON, an impossible date, or an id that is not a number gets Spring Boot's default error body (timestamp, status, error, path) instead."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No cabin with this id"
+          }
+        },
+        "tags": [
+          "cabin-controller"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Generated server url",
+      "url": "http://localhost:8080"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Reconstruct a disputed stay",
+      "name": "Booking history"
+    },
+    {
+      "description": "Cancel a booking before check-in day, keeping its history",
+      "name": "Guest cancellation"
+    },
+    {
+      "description": "Book a cabin safely over an unreliable connection",
+      "name": "Guest booking"
+    }
+  ]
+}
