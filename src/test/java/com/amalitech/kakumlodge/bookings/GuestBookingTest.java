@@ -7,6 +7,7 @@ import static com.amalitech.kakumlodge.support.LodgeApi.NIGHTLY_RATE;
 import static com.amalitech.kakumlodge.support.LodgeApi.REPLAYED;
 import static com.amalitech.kakumlodge.support.LodgeApi.UNKNOWN_ID;
 import static com.amalitech.kakumlodge.support.LodgeApi.newKey;
+import static com.amalitech.kakumlodge.support.Responses.idOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.blankOrNullString;
 import static org.hamcrest.Matchers.endsWith;
@@ -39,7 +40,7 @@ class GuestBookingTest {
 
     private final LodgeApi api = new LodgeApi();
     private final LodgeCalendar calendar = new LodgeCalendar();
-    private final GuestBooking booking = stay(30, 33);
+    private final GuestBooking booking = calendar.stay(30, 33);
 
     private long cabinId;
 
@@ -183,18 +184,17 @@ class GuestBookingTest {
         assertRefusedNaming("guests", response);
     }
 
-    @ParameterizedTest(name = "({0}: {1}, day {2} to day {3})", quoteTextArguments = false)
+    @ParameterizedTest(name = "({0}, day {1} to day {2})", quoteTextArguments = false)
     @CsvSource({
-        "G7, check-out on the check-in day, 30, 30, checkOut",
-        "G7, check-out before check-in, 30, 29, checkOut",
-        "G8, check-in yesterday, -1, 2, checkIn",
-        "G10, a stay of 31 nights, 30, 61, checkOut"
+        "G7: check-out on the check-in day, 30, 30, checkOut",
+        "G7: check-out before check-in, 30, 29, checkOut",
+        "G8: check-in yesterday, -1, 2, checkIn",
+        "G10: a stay of 31 nights, 30, 61, checkOut"
     })
     @DisplayName("G7, G8, G10: dates that cannot be booked are refused")
-    void unbookableDatesAreRefused(
-            String caseId, String reason, int checkInDay, int checkOutDay, String field) {
+    void unbookableDatesAreRefused(String problem, int checkInDay, int checkOutDay, String field) {
         // when
-        Response response = api.book(cabinId, newKey(), stay(checkInDay, checkOutDay));
+        Response response = api.book(cabinId, newKey(), calendar.stay(checkInDay, checkOutDay));
 
         // then
         assertRefusedNaming(field, response);
@@ -204,7 +204,7 @@ class GuestBookingTest {
     @DisplayName("G9: the longest stay allowed, 30 nights, is accepted")
     void longestStayIsAccepted() {
         // when
-        Response response = api.book(cabinId, newKey(), stay(30, 60));
+        Response response = api.book(cabinId, newKey(), calendar.stay(30, 60));
 
         // then
         response.then().statusCode(201).body("nights", equalTo(30));
@@ -276,15 +276,7 @@ class GuestBookingTest {
         return body;
     }
 
-    private GuestBooking stay(int checkInDay, int checkOutDay) {
-        return GuestBooking.of(calendar.day(checkInDay), calendar.day(checkOutDay));
-    }
-
     private static BigDecimal totalOf(Response response) {
         return response.jsonPath().getObject("price.total", BigDecimal.class);
-    }
-
-    private static long idOf(Response response) {
-        return response.jsonPath().getLong("id");
     }
 }

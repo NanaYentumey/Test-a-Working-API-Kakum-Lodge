@@ -4,6 +4,8 @@ import static com.amalitech.kakumlodge.support.ApiErrors.apiError;
 import static com.amalitech.kakumlodge.support.ApiErrors.apiErrorNaming;
 import static com.amalitech.kakumlodge.support.LodgeApi.REPLAYED;
 import static com.amalitech.kakumlodge.support.LodgeApi.newKey;
+import static com.amalitech.kakumlodge.support.Responses.bodyOf;
+import static com.amalitech.kakumlodge.support.Responses.idOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.nullValue;
@@ -11,6 +13,7 @@ import static org.hamcrest.Matchers.nullValue;
 import com.amalitech.kakumlodge.support.GuestBooking;
 import com.amalitech.kakumlodge.support.LodgeApi;
 import com.amalitech.kakumlodge.support.LodgeCalendar;
+import com.amalitech.kakumlodge.support.Responses;
 import com.amalitech.kakumlodge.support.Simultaneous;
 import io.qameta.allure.Feature;
 import io.restassured.response.Response;
@@ -31,7 +34,7 @@ class RetrySafetyTest {
 
     private final LodgeApi api = new LodgeApi();
     private final LodgeCalendar calendar = new LodgeCalendar();
-    private final GuestBooking booking = GuestBooking.of(calendar.day(30), calendar.day(33));
+    private final GuestBooking booking = calendar.stay(30, 33);
     private final String key = newKey();
 
     private long cabinId;
@@ -74,7 +77,7 @@ class RetrySafetyTest {
         assertThat(responses).filteredOn(response -> response.header(REPLAYED) == null).hasSize(1);
         assertThat(api.storedBookingIds(cabinId)).hasSize(1);
         assertThat(responses)
-                .extracting(RetrySafetyTest::idOf)
+                .extracting(Responses::idOf)
                 .containsOnly(api.storedBookingIds(cabinId).getFirst());
     }
 
@@ -137,13 +140,5 @@ class RetrySafetyTest {
         retry.then().statusCode(201).header(REPLAYED, "true");
         api.getBooking(idOf(first)).then().spec(apiError(404));
         assertThat(api.storedBookingIds(cabinId)).isEmpty();
-    }
-
-    private static Object bodyOf(Response response) {
-        return response.jsonPath().get();
-    }
-
-    private static long idOf(Response response) {
-        return response.jsonPath().getLong("id");
     }
 }
