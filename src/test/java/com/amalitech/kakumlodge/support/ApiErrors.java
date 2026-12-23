@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.startsWith;
 
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.http.ContentType;
@@ -23,6 +24,21 @@ public final class ApiErrors {
     /** Returns the API's own error shape, naming the request field at fault. */
     public static ResponseSpecification apiErrorNaming(int status, String field) {
         return anyApiError(status).expectBody("fields", hasKey(field)).build();
+    }
+
+    /**
+     * Returns the default error shape, which the older endpoints use for unreadable JSON and for
+     * ids that are not numbers.
+     */
+    public static ResponseSpecification defaultError() {
+        return new ResponseSpecBuilder()
+                .expectStatusCode(400)
+                .expectContentType(ContentType.JSON)
+                .expectBody("status", equalTo(400))
+                .expectBody("timestamp", not(blankOrNullString()))
+                .expectBody("error", not(blankOrNullString()))
+                .expectBody("path", startsWith("/api/"))
+                .build();
     }
 
     private static ResponseSpecBuilder anyApiError(int status) {

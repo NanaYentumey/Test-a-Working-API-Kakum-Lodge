@@ -28,7 +28,7 @@ public record GuestBooking(
     }
 
     /** Returns the JSON body the API expects. */
-    Map<String, Object> toBody() {
+    public Map<String, Object> toBody() {
         return Map.of(
                 "checkIn", checkIn.toString(),
                 "checkOut", checkOut.toString(),
