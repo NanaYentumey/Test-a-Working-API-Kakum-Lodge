@@ -31,6 +31,33 @@ The tests call `http://localhost:8080`. Set the `API_BASE_URL` environment varia
 
 Format the code with `./mvnw spotless:apply`.
 
-## Status
+### With Docker
 
-Every scenario in the test plan is covered. The pipeline and the report are still to come.
+This builds the API and the suite and runs them together. You need only Docker.
+
+```bash
+docker compose run --build tests
+docker compose down
+```
+
+Set `API_REF` to a branch or commit to test another version of the API.
+
+## The pipeline
+
+[GitHub Actions](https://github.com/NanaYentumey/Test-a-Working-API-Kakum-Lodge/actions/workflows/api-tests.yml) runs the suite on every push, and every night against the latest version of the API. The run turns red if any test fails.
+
+**To read the report,** open a run and choose `api-test-report.html` under Artifacts. It is published whether the tests pass or fail.
+
+**Proof that it blocks:** [this run](https://github.com/NanaYentumey/Test-a-Working-API-Kakum-Lodge/actions/runs/51333262064) has the overlap test broken on purpose. It is red, and its report is still attached.
+
+## What is where
+
+| Deliverable | Where |
+| --- | --- |
+| Test plan | [TESTPLAN.md](TESTPLAN.md) |
+| Test note and rationale | [TEST-NOTE.md](TEST-NOTE.md) |
+| REST Assured tests | [src/test/java](src/test/java/com/amalitech/kakumlodge) |
+| Postman collection | [postman](postman/kakum-lodge.postman_collection.json) |
+| Containers | [Dockerfile](Dockerfile) for the suite, [docker/api.Dockerfile](docker/api.Dockerfile) for the API, [compose.yaml](compose.yaml) for both |
+| Pipeline | [.github/workflows/api-tests.yml](.github/workflows/api-tests.yml) |
+| Sample Allure report | [docs/sample-allure-report.html](docs/sample-allure-report.html) (download it and open it in a browser) |
