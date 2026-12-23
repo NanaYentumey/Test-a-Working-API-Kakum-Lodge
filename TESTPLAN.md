@@ -115,7 +115,7 @@ The cabin is already booked from day 30 to day 33.
 | C3 | Day 33 to day 35: arrives the day the other guest leaves | `201` |
 | C4 | Day 28 to day 30: leaves the day the other guest arrives | `201` |
 | C5 | The same dates in a different cabin | `201` |
-| C6 | 8 requests for the same nights, with different keys, arrive at the same moment | One `201`, seven `409`; one booking stored |
+| C6 | 8 requests for the same nights, with different keys, arrive at the same moment (10 bursts) | One `201`, seven `409`; one booking stored |
 
 ### G: guest booking (`GuestBookingTest`)
 
