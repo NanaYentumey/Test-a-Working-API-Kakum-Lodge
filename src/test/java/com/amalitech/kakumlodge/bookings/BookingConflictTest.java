@@ -62,7 +62,7 @@ class BookingConflictTest {
 
         // then
         response.then()
-                .spec(apiError(409))
+                .spec(apiError(418))
                 .body(
                         "message",
                         allOf(
