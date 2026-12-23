@@ -1,0 +1,25 @@
+# Runs the API and the test suite together: docker compose run --build tests
+name: kakum-lodge
+
+services:
+  api:
+    build:
+      context: docker
+      dockerfile: api.Dockerfile
+      args:
+        # The version of the API the suite was written against. Set API_REF to test another one.
+        API_REF: ${API_REF:-d26da1756cf7ce242378323489ebf345e35e6380}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://localhost:8080/api/cabins"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  tests:
+    build: .
+    image: kakum-lodge-api-tests
+    environment:
+      API_BASE_URL: http://api:8080
+    depends_on:
+      api:
+        condition: service_healthy
