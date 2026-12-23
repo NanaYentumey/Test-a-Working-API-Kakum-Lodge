@@ -4,7 +4,7 @@ What the suite proves, how we know the tests work, and what it doesn't cover. [T
 
 ## Result
 
-The suite covers all 65 scenarios in the plan, as 115 test runs. All of them pass against the API at commit `d26da17`, and pass again without restarting it.
+The suite covers all 66 scenarios in the plan, as 125 test runs. All of them pass against the API at commit `d26da17`, and pass again without restarting it.
 
 ## The two promises
 
@@ -42,9 +42,11 @@ We ran the suite against copies of the API, each with one deliberate change.
 | The front desk refuses overlaps when creating | B7 |
 | A cancelled booking stays active | X1, X10, R6 |
 | A deletion is missing from the history | H2 |
-| Renames `guestName` in booking responses | B3, B6, B11, B12, B13, G2, H1, H2 |
+| Renames `guestName` in booking responses | B3, B6, B9, B11, B12, B13, G2, H1, H2 |
 | Sends errors without `fields` | Every test that expects an API error |
 | **Adds a new field to booking responses** | **None, as intended** |
+
+**Every promised field and header is checked.** We also put a proxy in front of the API that removed one thing at a time from its answers: each of the 30 top-level fields of its booking, history, cancellation and cabin responses, `fields` and `path` from its errors, and the `Location` and `Idempotent-Replayed` headers. Tests failed every time. They also fail if the API answers with the wrong content type, or doesn't answer within 10 seconds.
 
 **The pipeline blocks a failure too.** With the overlap test [broken on purpose](https://github.com/NanaYentumey/Test-a-Working-API-Kakum-Lodge/actions/runs/51333262064), the run turned red and still published its report. The test container's exit code decides the result, so nothing in the workflow may ignore it.
 
