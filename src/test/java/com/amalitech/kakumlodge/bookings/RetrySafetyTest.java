@@ -63,7 +63,7 @@ class RetrySafetyTest {
         assertThat(api.storedBookingIds(cabinId)).containsExactly(idOf(first));
     }
 
-    @RepeatedTest(value = BURSTS, name = "burst {currentRepetition} of {totalRepetitions}")
+    @RepeatedTest(value = BURSTS, name = "(burst {currentRepetition} of {totalRepetitions})")
     @DisplayName("R2: identical bookings arriving at the same moment create only one booking")
     void simultaneousIdenticalCreatesMakeOnlyOneBooking() {
         // when

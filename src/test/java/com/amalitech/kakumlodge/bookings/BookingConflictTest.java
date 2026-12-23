@@ -72,7 +72,7 @@ class BookingConflictTest {
         assertThat(api.storedBookingIds(cabinId)).containsExactly(existingId);
     }
 
-    @ParameterizedTest(name = "C2: {0} (day {1} to day {2}) is refused", quoteTextArguments = false)
+    @ParameterizedTest(name = "({0}, day {1} to day {2})", quoteTextArguments = false)
     @DisplayName("C2: every kind of overlap is refused")
     @CsvSource({
         "the same dates, 30, 33",
@@ -89,7 +89,7 @@ class BookingConflictTest {
         assertThat(api.storedBookingIds(cabinId)).containsExactly(existingId);
     }
 
-    @ParameterizedTest(name = "{0} is accepted", quoteTextArguments = false)
+    @ParameterizedTest(name = "({0})", quoteTextArguments = false)
     @DisplayName("C3, C4: back-to-back stays are accepted")
     @CsvSource({
         "C3: arriving the day the other guest leaves, 33, 35",
@@ -118,7 +118,7 @@ class BookingConflictTest {
         assertThat(api.storedBookingIds(otherCabinId)).hasSize(1);
     }
 
-    @RepeatedTest(value = BURSTS, name = "burst {currentRepetition} of {totalRepetitions}")
+    @RepeatedTest(value = BURSTS, name = "(burst {currentRepetition} of {totalRepetitions})")
     @DisplayName("C6: guests competing for the same nights at the same moment get one booking")
     void onlyOneOfSeveralCompetingGuestsGetsTheNights() {
         // given
