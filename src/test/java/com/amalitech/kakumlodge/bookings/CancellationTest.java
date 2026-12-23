@@ -4,6 +4,8 @@ import static com.amalitech.kakumlodge.support.ApiErrors.apiError;
 import static com.amalitech.kakumlodge.support.ApiErrors.apiErrorNaming;
 import static com.amalitech.kakumlodge.support.LodgeApi.UNKNOWN_ID;
 import static com.amalitech.kakumlodge.support.LodgeApi.newKey;
+import static com.amalitech.kakumlodge.support.Responses.bodyOf;
+import static com.amalitech.kakumlodge.support.Responses.idOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.blankOrNullString;
 import static org.hamcrest.Matchers.endsWith;
@@ -14,6 +16,7 @@ import com.amalitech.kakumlodge.support.GuestBooking;
 import com.amalitech.kakumlodge.support.LodgeApi;
 import com.amalitech.kakumlodge.support.LodgeCalendar;
 import io.qameta.allure.Feature;
+import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,7 +34,7 @@ class CancellationTest {
 
     private final LodgeApi api = new LodgeApi();
     private final LodgeCalendar calendar = new LodgeCalendar();
-    private final GuestBooking booking = GuestBooking.of(calendar.day(30), calendar.day(33));
+    private final GuestBooking booking = calendar.stay(30, 33);
 
     private long cabinId;
     private long bookingId;
@@ -51,6 +54,7 @@ class CancellationTest {
         // then
         response.then()
                 .statusCode(201)
+                .contentType(ContentType.JSON)
                 .header("Location", endsWith("/api/bookings/" + bookingId + "/cancellation"))
                 .body("bookingId", equalTo((int) bookingId))
                 .body("reason", equalTo(REASON))
@@ -90,7 +94,7 @@ class CancellationTest {
     @DisplayName("X4: a stay that has started cannot be cancelled")
     void startedStayCannotBeCancelled() {
         // given
-        GuestBooking started = GuestBooking.of(calendar.day(-1), calendar.day(2));
+        GuestBooking started = calendar.stay(-1, 2);
         long startedId = idOf(api.createAtFrontDesk(cabinId, started));
 
         // when
@@ -164,6 +168,7 @@ class CancellationTest {
         // then
         read.then()
                 .statusCode(200)
+                .contentType(ContentType.JSON)
                 .body("bookingId", equalTo((int) bookingId))
                 .body("reason", equalTo(REASON));
         assertThat(bodyOf(read)).isEqualTo(bodyOf(cancelled));
@@ -219,13 +224,5 @@ class CancellationTest {
 
     private Response readCancellation(long id) {
         return api.request().get(CANCELLATION, id);
-    }
-
-    private static Object bodyOf(Response response) {
-        return response.jsonPath().get();
-    }
-
-    private static long idOf(Response response) {
-        return response.jsonPath().getLong("id");
     }
 }

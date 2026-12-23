@@ -17,4 +17,9 @@ public final class LodgeCalendar {
     public LocalDate day(int daysFromToday) {
         return today.plusDays(daysFromToday);
     }
+
+    /** Returns a valid booking from one day to another, both counted from today. */
+    public GuestBooking stay(int checkInDay, int checkOutDay) {
+        return GuestBooking.of(day(checkInDay), day(checkOutDay));
+    }
 }

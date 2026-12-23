@@ -4,6 +4,7 @@ import static com.amalitech.kakumlodge.support.ApiErrors.apiError;
 import static com.amalitech.kakumlodge.support.ApiErrors.apiErrorNaming;
 import static com.amalitech.kakumlodge.support.LodgeApi.UNKNOWN_ID;
 import static com.amalitech.kakumlodge.support.LodgeApi.newKey;
+import static com.amalitech.kakumlodge.support.Responses.idOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.blankOrNullString;
 import static org.hamcrest.Matchers.contains;
@@ -14,6 +15,7 @@ import com.amalitech.kakumlodge.support.GuestBooking;
 import com.amalitech.kakumlodge.support.LodgeApi;
 import com.amalitech.kakumlodge.support.LodgeCalendar;
 import io.qameta.allure.Feature;
+import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,7 +27,7 @@ class BookingHistoryTest {
 
     private final LodgeApi api = new LodgeApi();
     private final LodgeCalendar calendar = new LodgeCalendar();
-    private final GuestBooking booking = GuestBooking.of(calendar.day(30), calendar.day(33));
+    private final GuestBooking booking = calendar.stay(30, 33);
 
     private long cabinId;
 
@@ -47,11 +49,15 @@ class BookingHistoryTest {
         // then
         history.then()
                 .statusCode(200)
+                .contentType(ContentType.JSON)
                 .body("type", contains("CREATED"))
                 .body("[0].occurredAt", not(blankOrNullString()))
-                .body("[0].idempotencyKey", equalTo(key))
-                .body("[0].booking.id", equalTo((int) idOf(created)))
-                .body("[0].booking.guestName", equalTo(booking.guestName()));
+                .body("[0].idempotencyKey", equalTo(key));
+
+        assertThat(history.jsonPath().<String, Object>getMap("[0].booking"))
+                .containsAllEntriesOf(booking.toBody())
+                .containsEntry("id", (int) idOf(created))
+                .containsEntry("cabinId", (int) cabinId);
         assertThat(history.jsonPath().getMap("[0].price"))
                 .isEqualTo(created.jsonPath().getMap("price"));
     }
@@ -113,9 +119,5 @@ class BookingHistoryTest {
 
         // then
         response.then().spec(apiErrorNaming(400, "bookingId"));
-    }
-
-    private static long idOf(Response response) {
-        return response.jsonPath().getLong("id");
     }
 }

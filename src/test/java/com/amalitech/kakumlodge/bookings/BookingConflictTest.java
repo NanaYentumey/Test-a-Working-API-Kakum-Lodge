@@ -2,6 +2,7 @@ package com.amalitech.kakumlodge.bookings;
 
 import static com.amalitech.kakumlodge.support.ApiErrors.apiError;
 import static com.amalitech.kakumlodge.support.LodgeApi.newKey;
+import static com.amalitech.kakumlodge.support.Responses.idOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
@@ -34,7 +35,7 @@ class BookingConflictTest {
 
     private final LodgeApi api = new LodgeApi();
     private final LodgeCalendar calendar = new LodgeCalendar();
-    private final GuestBooking existing = stay(30, 33);
+    private final GuestBooking existing = calendar.stay(30, 33);
 
     private long cabinId;
     private long existingId;
@@ -42,20 +43,16 @@ class BookingConflictTest {
     @BeforeEach
     void bookCabin() {
         cabinId = api.createCabin();
-        existingId =
-                api.book(cabinId, newKey(), existing)
-                        .then()
-                        .statusCode(201)
-                        .extract()
-                        .jsonPath()
-                        .getLong("id");
+        Response booked = api.book(cabinId, newKey(), existing);
+        booked.then().statusCode(201);
+        existingId = idOf(booked);
     }
 
     @Test
     @DisplayName("C1: a booking that overlaps another guest's is refused and not stored")
     void overlappingDatesAreRefusedAndNothingIsStored() {
         // given
-        GuestBooking overlapping = stay(31, 34).withGuestName("Kofi Boateng");
+        GuestBooking overlapping = calendar.stay(31, 34).withGuestName("Kofi Boateng");
 
         // when
         Response response = api.book(cabinId, newKey(), overlapping);
@@ -82,7 +79,7 @@ class BookingConflictTest {
     })
     void everyKindOfOverlapIsRefused(String kind, int checkInDay, int checkOutDay) {
         // when
-        Response response = api.book(cabinId, newKey(), stay(checkInDay, checkOutDay));
+        Response response = api.book(cabinId, newKey(), calendar.stay(checkInDay, checkOutDay));
 
         // then
         response.then().spec(apiError(409));
@@ -97,7 +94,7 @@ class BookingConflictTest {
     })
     void backToBackStaysAreAccepted(String kind, int checkInDay, int checkOutDay) {
         // when
-        Response response = api.book(cabinId, newKey(), stay(checkInDay, checkOutDay));
+        Response response = api.book(cabinId, newKey(), calendar.stay(checkInDay, checkOutDay));
 
         // then
         response.then().statusCode(201);
@@ -122,7 +119,7 @@ class BookingConflictTest {
     @DisplayName("C6: guests competing for the same nights at the same moment get one booking")
     void onlyOneOfSeveralCompetingGuestsGetsTheNights() {
         // given
-        GuestBooking contested = stay(40, 43);
+        GuestBooking contested = calendar.stay(40, 43);
 
         // when
         List<Response> responses =
@@ -134,9 +131,5 @@ class BookingConflictTest {
                 .filteredOn(response -> response.statusCode() == 409)
                 .hasSize(COPIES - 1);
         assertThat(api.storedBookingIds(cabinId)).hasSize(2);
-    }
-
-    private GuestBooking stay(int checkInDay, int checkOutDay) {
-        return GuestBooking.of(calendar.day(checkInDay), calendar.day(checkOutDay));
     }
 }
