@@ -15,5 +15,6 @@ Thumbs.db
 target/
 allure-results/
 allure-report/
+.allure/
 node_modules/
 *.log
